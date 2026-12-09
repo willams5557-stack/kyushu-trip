@@ -119,6 +119,36 @@
   .free{display:inline-block;background:#e3efe7;color:var(--green);font-size:10px;
     padding:1px 6px;border-radius:6px;font-weight:700}
   .hint{font-size:11.5px;color:var(--muted);margin:8px 4px;line-height:1.65}
+  /* 航班 VIEW */
+  .flwrap{padding:4px 16px 40px}
+  .flhd{display:flex;align-items:center;gap:8px;margin:14px 0 14px;font-size:19px;
+    font-weight:800;color:var(--green)}
+  .flhd::after{content:"";flex:1;height:2px;background:var(--line);border-radius:2px}
+  .fl{border:1.6px solid var(--warn);border-radius:16px;overflow:hidden;background:var(--card);
+    margin-bottom:14px;box-shadow:0 4px 14px rgba(42,38,32,.10)}
+  .flbar{display:flex;align-items:baseline;gap:10px;background:var(--warn);color:#fff;
+    padding:7px 13px}
+  .flbar b{font-size:14px;font-weight:800;letter-spacing:3px}
+  .flbar span{font-size:12px;opacity:.92}
+  .flbody{padding:13px 13px 11px}
+  .flrow{display:flex;align-items:flex-start}
+  .flc{flex:1;text-align:center}
+  .flc .city{font-size:23px;font-weight:800;color:var(--ink);letter-spacing:1px}
+  .flc .ap{font-size:11px;color:var(--muted);margin-top:3px}
+  .flc .tmn{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:800;
+    padding:2px 8px;border-radius:999px;background:#eee7d6;color:#6b5b3e}
+  .flc .tmn.ask{background:var(--warnbg);color:var(--warn)}
+  .flc .hh{font-size:17px;font-weight:800;color:var(--green);margin-top:7px;letter-spacing:.5px}
+  .flar{flex:0 0 auto;font-size:19px;color:var(--warn);padding:4px 6px 0}
+  .flno{display:flex;align-items:baseline;justify-content:center;gap:9px;margin-top:11px;
+    padding-top:9px;border-top:1.4px dashed #e3c9bd}
+  .flno b{font-size:19px;font-weight:800;color:var(--warn);letter-spacing:1px}
+  .flno span{font-size:11px;color:var(--muted)}
+  .flnote{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:11px 13px;font-size:12.5px;line-height:1.75;color:var(--muted)}
+  .flnote div+div{margin-top:7px}
+  .flnote b{color:var(--ink)}
+  .flnote .q{color:var(--warn);font-weight:800}
   /* bottom nav */
   .bn{position:sticky;bottom:0;z-index:30;display:flex;background:rgba(255,253,247,.96);
     backdrop-filter:blur(10px);border-top:1px solid var(--line);max-width:480px;margin:0 auto}
@@ -374,6 +404,52 @@
   </div>
 </div>
 
+<!-- ===== 航班 VIEW ===== -->
+<div id="v-flight" class="view">
+<div class="flwrap">
+  <div class="flhd">✈ 航班資訊</div>
+
+  <div class="fl">
+    <div class="flbar"><b>去　程</b><span>2027 / 02 / 06 (六)</span></div>
+    <div class="flbody">
+      <div class="flrow">
+        <div class="flc"><div class="city">台北</div><div class="ap">桃園機場</div>
+          <div class="tmn">第一航廈</div><div class="hh">07:30</div></div>
+        <div class="flar">→</div>
+        <div class="flc"><div class="city">熊本</div><div class="ap">熊本機場</div>
+          <div class="tmn">國際線</div><div class="hh">10:35</div></div>
+      </div>
+      <div class="flno"><b>JX846</b><span>STARLUX 星宇航空</span></div>
+    </div>
+  </div>
+
+  <div class="fl">
+    <div class="flbar"><b>回　程</b><span>2027 / 02 / 10 (三)</span></div>
+    <div class="flbody">
+      <div class="flrow">
+        <div class="flc"><div class="city">福岡</div><div class="ap">福岡機場</div>
+          <div class="tmn">國際線航廈</div><div class="hh">19:10</div></div>
+        <div class="flar">→</div>
+        <div class="flc"><div class="city">台北</div><div class="ap">桃園機場</div>
+          <div class="tmn">第一航廈</div><div class="hh">20:50</div></div>
+      </div>
+      <div class="flno"><b>JX841</b><span>STARLUX 星宇航空</span></div>
+    </div>
+  </div>
+
+  <div class="flnote">
+    <div><b>桃園機場</b>　去程與回程都是 <b>第一航廈</b>（星宇訂位行程頁明載）。
+      停車選 <b>P1／P2</b> 正好就在第一航廈，動線相符。
+      <span class="q">桃機第三航廈 2027 年才全面完工、航線仍在搬遷</span>，
+      出發前再看一次電子機票上的航廈註記。</div>
+    <div><b>熊本機場</b>　2023 年啟用的新航廈<b>國內線與國際線同一棟</b>，沒有分航廈。
+      入境後出航廈步行約 5 分到ソラヨカ遊客中心櫃台辦租車手續。</div>
+    <div><b>福岡機場</b>　<b>國際線航廈與國內線 T1／T2／T3 不同棟</b>，之間要搭免費接駁巴士
+      （約 10–15 分）。還車後走接駁到國際線航廈，這段時間要先留出來。</div>
+  </div>
+</div>
+</div>
+
 <!-- bottom nav -->
 <div class="bn">
   <a id="n-trip" class="on" onclick="nav('trip')"><span class="ic">🗓</span>行程</a>
@@ -381,6 +457,7 @@
   <a id="n-ticket" onclick="nav('ticket')"><span class="ic">🎫</span>門票住宿</a>
   <a id="n-snow" onclick="nav('snow')"><span class="ic">❄️</span>雪天</a>
   <a id="n-fuel" onclick="nav('fuel')"><span class="ic">⛽</span>加油</a>
+  <a id="n-flight" onclick="nav('flight')"><span class="ic">✈️</span>航班</a>
 </div>
 
 <script>
@@ -469,7 +546,7 @@ function showDay(i){
   document.getElementById('daybox').innerHTML=head+tl;
 }
 function nav(v){
-  ['trip','todo','ticket','snow','fuel'].forEach(x=>{
+  ['trip','todo','ticket','snow','fuel','flight'].forEach(x=>{
     document.getElementById('v-'+x).classList.toggle('on',x==v);
     document.getElementById('n-'+x).classList.toggle('on',x==v);
   });
