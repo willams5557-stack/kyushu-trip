@@ -8,156 +8,193 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%E2%9D%84%EF%B8%8F</text></svg>">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>九州自駕 · 2月行程</title>
+<meta name="description" content="2027/2/6–2/10 九州自駕五天四夜的行程、住宿、門票、雪天應對與自助加油步驟。">
 <style>
   :root{
-    --green:#1f5a3f; --green2:#2f6b4f; --cream:#f5f0e4; --cream2:#ede5d3;
-    --ink:#241f19; --muted:#655c4e; --line:#cdbfa4; --card:#fffdf7;
-    --snow:#dceaf0; --warn:#c4622d; --warnbg:#fbeee4;
-    --accent:#c98a3a;
+    /* 無印 · 素 —— 紙、髮絲線、字。彩色只留兩個：
+       墨藍 --pri ＝ 時刻・導航・連結／無印紅 --danger ＝ 硬底線・航班。
+       其餘（住宿・餐食・交通・雪天）一律灰階，靠文字標籤區分。
+       全部驗過 ≥4.5:1 */
+    --paper:#f4f2ed; --paper2:#eceae4; --card:#ffffff;
+    --ink:#2b2926; --muted:#6f6a62; --line:#dedad3;
+    --pri:#2f4858; --danger:#7f1416; --focus:#0b63c5;
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{background:var(--cream);color:var(--ink);
+  html,body{background:var(--paper);color:var(--ink);
     font-family:"Hiragino Sans","Noto Sans CJK TC","PingFang TC",sans-serif;
-    -webkit-font-smoothing:antialiased;overflow-x:hidden}
-  body{max-width:480px;margin:0 auto;min-height:100vh;position:relative;
-    background:
-      radial-gradient(circle at 12% 8%, rgba(220,234,240,.5), transparent 40%),
-      radial-gradient(circle at 88% 4%, rgba(220,234,240,.35), transparent 35%),
-      var(--cream);}
-  /* header */
-  .hd{padding:18px 20px 12px;position:sticky;top:0;z-index:30;
-    background:linear-gradient(180deg, var(--green) 0%, var(--green2) 100%);
-    color:#fbf7ec;box-shadow:0 4px 18px rgba(31,90,63,.25)}
-  .hd .ttl{font-size:19px;font-weight:800;letter-spacing:1px;display:flex;align-items:center;gap:8px}
-  .hd .sub{font-size:11px;opacity:.8;margin-top:3px;letter-spacing:.5px}
-  .snowflake{font-size:15px}
+    -webkit-font-smoothing:antialiased;overflow-x:clip}
+  body{max-width:480px;margin:0 auto;min-height:100vh;position:relative;background:var(--paper)}
+  /* header —— 色塊改成白紙＋一條髮絲線 */
+  .hd{padding:22px 20px 16px;position:sticky;top:0;z-index:30;
+    background:var(--card);color:var(--ink);border-bottom:1px solid var(--line)}
+  .hd .ttl{font-size:16px;font-weight:500;letter-spacing:3px;display:flex;align-items:center;gap:8px}
+  .hd .sub{font-size:10.5px;color:var(--muted);margin-top:5px;letter-spacing:1.5px}
+  .snowflake{display:none}
   /* tabs */
-  .tabs{display:flex;gap:6px;padding:12px 14px 8px;position:sticky;top:64px;z-index:25;
-    background:linear-gradient(180deg, rgba(245,240,228,.97), rgba(245,240,228,.85));
-    backdrop-filter:blur(8px);overflow-x:auto;scrollbar-width:none}
+  /* top 的預設值是後備；載入時由 JS 依 .hd 實際高度校正（見檔尾 syncTabTop） */
+  .tabs{display:flex;gap:6px;padding:12px 14px;position:sticky;top:81px;z-index:25;
+    background:var(--paper);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
-  .tab{flex:0 0 auto;min-width:62px;text-align:center;padding:8px 6px;border-radius:13px;
-    background:var(--card);border:1.5px solid var(--line);cursor:pointer;transition:.18s}
-  .tab .d{font-size:9px;color:var(--muted);font-weight:700;letter-spacing:.5px}
-  .tab .n{font-size:15px;font-weight:800;color:var(--green);margin-top:1px}
-  .tab.on{background:var(--green);border-color:var(--green);transform:translateY(-1px);
-    box-shadow:0 5px 14px rgba(31,90,63,.3)}
-  .tab.on .d{color:rgba(255,255,255,.7)} .tab.on .n{color:#fff}
-  /* day head */
-  .dayhd{margin:6px 16px 2px;padding:14px 16px;border-radius:16px;color:#fff;
-    background:linear-gradient(120deg,var(--green) 0%,var(--green2) 100%);
-    box-shadow:0 6px 16px rgba(31,90,63,.2);position:relative;overflow:hidden}
-  .dayhd::after{content:"❄";position:absolute;right:-4px;top:-10px;font-size:60px;opacity:.10}
-  .dayhd .dt{font-size:20px;font-weight:800}
-  .dayhd .theme{font-size:13.5px;opacity:.92;margin-top:4px}
-  .dayhd .temp{position:absolute;right:16px;top:14px;text-align:right}
-  .dayhd .temp .t{font-size:20px;font-weight:800}
-  .dayhd .temp .l{font-size:9px;opacity:.8}
+  .tab{flex:0 0 auto;min-width:62px;text-align:center;padding:9px 6px;border-radius:2px;
+    background:var(--card);border:1px solid var(--line);cursor:pointer;transition:.18s}
+  .tab .d{font-size:10px;color:var(--muted);font-weight:400;letter-spacing:1px}
+  .tab .n{font-size:14px;font-weight:500;color:var(--ink);letter-spacing:1px;margin-top:2px}
+  .tab.on{background:var(--pri);border-color:var(--pri)}
+  .tab.on .d{color:rgba(255,255,255,.6)} .tab.on .n{color:#fff}
+  /* day head —— 色塊改成純排版 */
+  .dayhd{margin:14px 16px 0;padding:6px 0 12px;border-bottom:1px solid var(--line);
+    color:var(--ink);position:relative}
+  .dayhd .dt{font-size:23px;font-weight:300;letter-spacing:2.5px}
+  .dayhd .theme{font-size:12px;color:var(--muted);margin-top:7px;letter-spacing:.8px;line-height:1.7}
+  .dayhd .temp{position:absolute;right:0;top:8px;text-align:right}
+  .dayhd .temp .t{font-size:18px;font-weight:400;color:var(--muted)}
+  .dayhd .temp .l{font-size:10.5px;color:var(--muted)}
   /* timeline */
-  .dayimg{display:block;width:calc(100% - 32px);margin:10px 16px 0;border-radius:16px;border:1px solid var(--line);box-shadow:0 4px 14px rgba(42,38,32,.12)}
+  .dayimg{display:block;width:calc(100% - 32px);margin:12px 16px 0;border-radius:2px;border:1px solid var(--line)}
   .tl{padding:10px 16px 30px}
   .ev{position:relative;padding-left:60px;padding-bottom:16px}
-  .ev::before{content:"";position:absolute;left:24px;top:34px;bottom:-8px;width:2px;
-    background:linear-gradient(180deg,var(--line),rgba(205,191,164,.35))}
+  .ev::before{content:"";position:absolute;left:24px;top:34px;bottom:-8px;width:1px;background:var(--line)}
   .ev:last-child::before{display:none}
   .ev .time{position:absolute;left:0;top:0;width:52px;text-align:center}
-  .ev .time .hh{font-size:15px;font-weight:800;color:#15588f;
-    background:var(--cream);padding:2px 0;border-radius:6px;display:inline-block;line-height:1.2}
-  .dot{position:absolute;left:17px;top:28px;width:16px;height:16px;border-radius:50%;
-    background:var(--card);border:3px solid var(--green);z-index:2}
-  .dot.food{border-color:var(--accent)} .dot.move{border-color:#5b8aa6}
-  .dot.spot{border-color:var(--green)} .dot.stay{border-color:#9a6db5}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
-    padding:12px 13px;box-shadow:0 2px 8px rgba(42,38,32,.05);margin-top:18px}
-  .card .nm{font-size:16.5px;font-weight:800;line-height:1.4;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;color:#fff}
-  .b-move{background:#5b8aa6} .b-food{background:var(--accent)}
-  .b-spot{background:var(--green2)} .b-stay{background:#9a6db5}
-  .card .desc{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.65}
-  .card .note-in{font-size:12.5px;color:var(--ink);margin-top:9px;padding:10px 11px;
-    background:#f4f0e4;border-radius:9px;border-left:3px solid var(--accent);line-height:1.75}
-  .card .note-in a{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:2px}
-  .card .note-in b{color:var(--green2)}
-  .card .note-in details{margin-top:8px;padding-top:7px;border-top:1px dashed rgba(0,0,0,.15)}
-  .card .note-in summary{cursor:pointer;font-weight:700;color:var(--green);list-style:none;user-select:none}
+  .ev .time .hh{font-size:13px;font-weight:600;color:var(--pri);letter-spacing:.5px;
+    padding:2px 0;display:inline-block;line-height:1.2}
+  /* 3px 彩色圈改成實心小點 —— 分類改由徽章的文字承擔 */
+  .dot{position:absolute;left:21px;top:33px;width:7px;height:7px;border-radius:50%;
+    background:var(--muted);z-index:2}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:2px;
+    padding:15px 15px 14px;margin-top:18px}
+  .card .nm{font-size:15.5px;font-weight:600;letter-spacing:.3px;line-height:1.55;
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  /* 徽章：實心藥丸改成髮絲框。字本來就寫著交通／美食／景點／住宿，顏色是多的 */
+  .badge{font-size:9.5px;font-weight:400;letter-spacing:1.5px;padding:2px 7px;border-radius:2px;
+    border:1px solid var(--line);color:var(--muted)}
+  .card .desc{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.8}
+  .card .note-in{font-size:12px;color:var(--ink);margin-top:12px;padding:12px 0 2px;
+    background:var(--paper);border-top:1px solid var(--line);line-height:1.9}
+  .card .note-in a{color:var(--pri);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+  .card .note-in b{color:var(--ink)}
+  .card .note-in details{margin-top:8px;padding-top:7px;border-top:1px solid var(--line)}
+  .card .note-in summary{cursor:pointer;font-weight:600;color:var(--pri);list-style:none;user-select:none}
   .card .note-in summary::-webkit-details-marker{display:none}
-  .card .note-in summary::before{content:"▸ ";font-weight:700}
+  .card .note-in summary::before{content:"▸ ";font-weight:600}
   .card .note-in details[open] summary::before{content:"▾ "}
   /* 車程連接條 */
   .leg{position:relative;padding-left:60px;margin:-4px 0 4px;min-height:34px;display:flex;align-items:center}
   .legt{position:absolute;left:0;width:52px;text-align:center;line-height:1.1}
-  .legt-h{font-size:15px;font-weight:800;color:#c31f1f;display:inline-block;background:var(--cream);border-radius:6px;padding:2px 4px}
-  .legt-l{font-size:9.5px;color:var(--muted);font-weight:700;display:block}
-  .stay{font-size:11px;font-weight:800;color:#245740;background:#dcecE2;border-radius:8px;padding:3px 9px;margin-left:auto}
-  .leg .ln{position:absolute;left:24px;top:-4px;bottom:-4px;width:2px;background:rgba(205,191,164,.55)}
-  .leg .txt{font-size:12px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:5px}
+  .legt-h{font-size:14px;font-weight:600;color:var(--danger);display:inline-block;padding:2px 4px}
+  .legt-l{font-size:10.5px;color:var(--muted);font-weight:400;display:block}
+  /* 必須是 .nm .stay：.stay 也是時間軸圓點的分類名（dot stay），
+     不限定範圍會把住宿那顆圓點撐成方條 */
+  .nm .stay{font-size:10px;font-weight:400;letter-spacing:.8px;color:var(--muted);
+    border:1px solid var(--line);border-radius:2px;padding:2px 7px;margin-left:auto}
+  .leg .ln{position:absolute;left:24px;top:-4px;bottom:-4px;width:1px;background:var(--line)}
+  .leg .txt{font-size:12px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:5px}
   .leg .ic{font-size:14px}
-  .card .meta{font-size:11px;color:var(--ink);margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 12px}
-  .card .meta b{color:var(--green)}
-  .acts{display:flex;gap:7px;margin-top:9px}
-  .btn{flex:1;text-align:center;font-size:13.5px;font-weight:700;padding:12px 8px;border-radius:10px;
-    text-decoration:none;border:1.5px solid var(--green);color:var(--green);background:transparent;
-    transition:.15s;display:flex;align-items:center;justify-content:center;gap:4px}
-  .btn:active{transform:scale(.97)}
-  .btn.fill{background:var(--green);color:#fff}
-  .btn.tr{border-color:var(--accent);color:var(--accent)}
-  /* note boxes */
-  .note{margin:8px 16px;padding:13px 15px;border-radius:13px;font-size:13px;line-height:1.7}
-  .note img{display:block;width:100%;max-width:420px;margin:9px auto 2px;border-radius:10px;border:1px solid rgba(0,0,0,.10)}
-  .note.warn{background:var(--warnbg);border:1px solid #e8c3a3;border-left:5px solid var(--warn);color:#7a3d18}
-  .note.snow{background:var(--snow);border:1px solid #b8d4e0;border-left:5px solid #5b8aa6;color:#234a5c}
-  .note.tk{background:#f0ead8;border:1px solid var(--line);border-left:5px solid var(--accent);color:#6a5320}
-  .note .h{font-weight:800;margin-bottom:3px;display:block}
+  .card .meta{font-size:10.5px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;
+    gap:4px 12px;letter-spacing:.3px}
+  .card .meta b{color:var(--pri)}
+  .acts{display:flex;gap:7px;margin-top:11px}
+  /* 按鈕：實心改線框 */
+  .btn{flex:1;text-align:center;font-size:12.5px;font-weight:500;letter-spacing:1px;padding:13px 8px;
+    border-radius:2px;text-decoration:none;border:1px solid var(--line);color:var(--muted);
+    background:transparent;transition:.15s;display:flex;align-items:center;justify-content:center;gap:4px}
+  .btn:active{transform:scale(.98)}
+  .btn.fill{border-color:var(--pri);color:var(--pri)}
+  .btn.tr{border-color:var(--line);color:var(--muted)}
+  /* note boxes —— 原本三種彩色框統一成同一種紙框，靠 .h 標題字區分 */
+  .note{margin:8px 16px;padding:14px 15px;border-radius:2px;font-size:12.5px;line-height:1.85;
+    background:var(--card);border:1px solid var(--line);color:var(--ink)}
+  .note img{display:block;width:100%;max-width:420px;margin:10px auto 2px;border-radius:2px;
+    border:1px solid var(--line)}
+  .note.warn,.note.snow,.note.tk{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+  .note .h{font-weight:600;letter-spacing:1px;color:var(--ink);margin-bottom:6px;display:block}
   /* ticket summary */
   .tkwrap{padding:4px 16px 40px}
-  .tktbl{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);
-    border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-  .tktbl th{background:var(--green);color:#fff;font-weight:700;padding:10px 9px;font-size:12.5px;text-align:left}
-  .tktbl td{padding:10px 9px;border-top:1px solid var(--line);line-height:1.5}
-  .tktbl tr:nth-child(even) td{background:#faf6ec}
-  .tktbl .tot td{background:var(--cream2);font-weight:800;color:var(--green)}
-  .free{display:inline-block;background:#e3efe7;color:var(--green);font-size:10px;
-    padding:1px 6px;border-radius:6px;font-weight:700}
-  .hint{font-size:11.5px;color:var(--muted);margin:8px 4px;line-height:1.65}
+  .tktbl{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);
+    border-radius:2px;overflow:hidden;border:1px solid var(--line)}
+  .tktbl th{background:var(--paper2);color:var(--ink);font-weight:500;letter-spacing:1px;
+    padding:11px 9px;font-size:12px;text-align:left;border-bottom:1px solid var(--line)}
+  .tktbl td{padding:11px 9px;border-top:1px solid var(--line);line-height:1.6}
+  .tktbl tr:nth-child(even) td{background:transparent}
+  .tktbl .tot td{background:var(--paper2);font-weight:600;color:var(--ink)}
+  .free{display:inline-block;border:1px solid var(--line);color:var(--muted);font-size:10px;
+    padding:1px 6px;border-radius:2px;font-weight:400}
+  .hint{font-size:11.5px;color:var(--muted);margin:8px 4px;line-height:1.7}
   /* 航班 VIEW */
   .flwrap{padding:4px 16px 40px}
-  .flhd{display:flex;align-items:center;gap:8px;margin:14px 0 14px;font-size:19px;
-    font-weight:800;color:var(--green)}
-  .flhd::after{content:"";flex:1;height:2px;background:var(--line);border-radius:2px}
-  .fl{border:1.6px solid var(--warn);border-radius:16px;overflow:hidden;background:var(--card);
-    margin-bottom:14px;box-shadow:0 4px 14px rgba(42,38,32,.10)}
-  .flbar{display:flex;align-items:baseline;gap:10px;background:var(--warn);color:#fff;
-    padding:7px 13px}
-  .flbar b{font-size:14px;font-weight:800;letter-spacing:3px}
-  .flbar span{font-size:12px;opacity:.92}
-  .flbody{padding:13px 13px 11px}
+  .flhd{display:flex;align-items:center;gap:10px;margin:16px 0 14px;font-size:16px;
+    font-weight:500;letter-spacing:2px;color:var(--ink)}
+  .flhd::after{content:"";flex:1;height:1px;background:var(--line)}
+  .fl{border:1px solid var(--line);border-radius:2px;overflow:hidden;background:var(--card);
+    margin-bottom:14px}
+  .flbar{display:flex;align-items:baseline;gap:10px;background:var(--danger);color:#fff;padding:8px 13px}
+  .flbar b{font-size:13px;font-weight:600;letter-spacing:3px}
+  .flbar span{font-size:11.5px;opacity:.92}
+  .flbody{padding:14px 13px 12px}
   .flrow{display:flex;align-items:flex-start}
   .flc{flex:1;text-align:center}
-  .flc .city{font-size:23px;font-weight:800;color:var(--ink);letter-spacing:1px}
-  .flc .ap{font-size:11px;color:var(--muted);margin-top:3px}
-  .flc .tmn{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:800;
-    padding:2px 8px;border-radius:999px;background:#eee7d6;color:#6b5b3e}
-  .flc .tmn.ask{background:var(--warnbg);color:var(--warn)}
-  .flc .hh{font-size:17px;font-weight:800;color:var(--green);margin-top:7px;letter-spacing:.5px}
-  .flar{flex:0 0 auto;font-size:19px;color:var(--warn);padding:4px 6px 0}
-  .flno{display:flex;align-items:baseline;justify-content:center;gap:9px;margin-top:11px;
-    padding-top:9px;border-top:1.4px dashed #e3c9bd}
-  .flno b{font-size:19px;font-weight:800;color:var(--warn);letter-spacing:1px}
-  .flno span{font-size:11px;color:var(--muted)}
-  .flnote{background:var(--card);border:1px solid var(--line);border-radius:14px;
-    padding:11px 13px;font-size:12.5px;line-height:1.75;color:var(--muted)}
-  .flnote div+div{margin-top:7px}
+  .flc .city{font-size:21px;font-weight:300;color:var(--ink);letter-spacing:2px}
+  .flc .ap{font-size:10.5px;color:var(--muted);margin-top:4px;letter-spacing:.5px}
+  .flc .tmn{display:inline-block;margin-top:6px;font-size:10px;font-weight:400;letter-spacing:.5px;
+    padding:2px 8px;border-radius:2px;border:1px solid var(--line);color:var(--muted)}
+  .flc .tmn.ask{border-color:var(--danger);color:var(--danger)}
+  .flc .hh{font-size:16px;font-weight:500;color:var(--pri);margin-top:8px;letter-spacing:1px}
+  .flar{flex:0 0 auto;font-size:17px;color:var(--muted);padding:4px 6px 0}
+  .flno{display:flex;align-items:baseline;justify-content:center;gap:9px;margin-top:12px;
+    padding-top:10px;border-top:1px solid var(--line)}
+  .flno b{font-size:17px;font-weight:600;color:var(--danger);letter-spacing:2px}
+  .flno span{font-size:10.5px;color:var(--muted)}
+  .flnote{background:var(--card);border:1px solid var(--line);border-radius:2px;
+    padding:12px 13px;font-size:12px;line-height:1.85;color:var(--muted)}
+  .flnote div+div{margin-top:8px}
   .flnote b{color:var(--ink)}
-  .flnote .q{color:var(--warn);font-weight:800}
+  .flnote .q{color:var(--danger);font-weight:600}
+  /* 硬底線：出錯就毀掉整天的事。整頁唯一的紅底，刻意留著 */
+  .hard{margin:10px 16px 2px;background:#fbf7f6;border:1px solid #e3d3d1;
+    border-left:2px solid var(--danger);border-radius:2px;padding:13px 15px}
+  .hard .hh2{font-size:10px;font-weight:600;color:var(--danger);letter-spacing:2px;margin-bottom:8px}
+  .hard .hr{display:flex;gap:10px;align-items:baseline;padding:5px 0;font-size:12.5px;line-height:1.6}
+  .hard .hr+.hr{border-top:1px solid #e3d3d1}
+  .hard .hr b{flex:0 0 46px;font-size:13.5px;font-weight:600;color:var(--danger);letter-spacing:.5px}
+  .hard .hr span{flex:1;color:var(--ink)}
+  /* 當天的 tab */
+  .tab.today{border-color:var(--danger)}
+  .tab.today .d{color:var(--danger)}
+  .tab.today.on{border-color:var(--pri)}
+  .tab.today.on .d{color:rgba(255,255,255,.6)}
+  /* 鍵盤焦點 */
+  a:focus-visible,.tab:focus-visible,summary:focus-visible,details:focus-visible{
+    outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
   /* bottom nav */
-  .bn{position:sticky;bottom:0;z-index:30;display:flex;background:rgba(255,253,247,.96);
-    backdrop-filter:blur(10px);border-top:1px solid var(--line);max-width:480px;margin:0 auto}
-  .bn a{flex:1;text-align:center;padding:11px 0 14px;font-size:11px;color:var(--muted);
-    text-decoration:none;font-weight:700}
-  .bn a.on{color:var(--green)}
-  .bn a .ic{font-size:18px;display:block;margin-bottom:2px}
+  .bn{position:sticky;bottom:0;z-index:30;display:flex;background:var(--card);
+    border-top:1px solid var(--line);max-width:480px;margin:0 auto}
+  .bn a{flex:1;text-align:center;padding:11px 0 14px;font-size:10px;color:var(--muted);
+    text-decoration:none;font-weight:400;letter-spacing:1px}
+  .bn a.on{color:var(--ink);font-weight:500}
+  .bn a .ic{font-size:18px;display:block;margin-bottom:3px}
   .view{display:none} .view.on{display:block}
   .pad{height:8px}
+  /* 深色模式 —— 無印的夜：暖炭紙、米白墨，兩個彩色跟著降一階 */
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#1a1917; --paper2:#22211e; --card:#201f1c;
+      --ink:#e8e5df; --muted:#9c968c; --line:#38352f;
+      --pri:#9db8c8; --danger:#e08a84; --focus:#6cb8ff;
+      --surf:#2f4858;   /* 深色時 --pri 是淺藍（當文字用），載白字的底色要另給 */
+    }
+    html,body{background:var(--paper)}
+    .hd{background:var(--card)}
+    .tabs{background:var(--paper)}
+    .tab.on{background:var(--surf);border-color:var(--surf)}
+    .tab.on .n{color:#fff}
+    .tab.today.on{border-color:var(--surf)}
+    .card .note-in{background:var(--paper2)}
+    .btn.fill{color:var(--pri);border-color:var(--pri)}
+    .hard{background:#2a1e1d;border-color:#4a3330;border-left-color:var(--danger)}
+    .hard .hr+.hr{border-top-color:#4a3330}
+    .flbar{background:#7d2a25}
+    .note img,.dayimg{filter:brightness(.86) contrast(1.02)}
+  }
 </style>
 </head>
 <body>
@@ -209,16 +246,16 @@
 🚗 <b>租車</b> 第 1 台 ¥126,530（第 2 台金額在家人信箱）｜🏨 <b>住宿 4 晚 ¥488,540</b>
 </div>
 <div class="hint">票價以官方即時資訊為準，可能調整。小孩票價依實際年齡套用。</div>
-    <div class="dayhd" style="margin:20px 0 10px;background:linear-gradient(120deg,#7a6ea8,#5d5286)">
+    <div class="dayhd" style="margin:20px 0 10px">
       <div class="dt" style="font-size:16px">住宿 &amp; 房價</div>
       <div class="theme">每晚 3 間・各房各付</div>
     </div>
     <table class="tktbl">
-      <tr><th>晚</th><th>飯店</th><th>① 雙人房<br><span style="font-size:9px;color:#888">×2間同價</span></th><th>③ 第3間<br><span style="font-size:9px;color:#888">僅 Day2 是 2大2幼</span></th></tr>
-      <tr><td>Day1<br>2/6</td><td>ホテル高千穂<br><span style="font-size:9px;color:#c4622d">洋室ツイン·朝夕2食</span></td><td>¥41,800</td><td>¥41,800<br><span style="font-size:9px;color:#888">幼兒添い寝¥0</span></td></tr>
-      <tr><td>Day2<br>2/7</td><td>別府 杉乃井<br><span style="font-size:9px;color:#c4622d">星館 デラックス和洋室·海側</span></td><td>¥55,000</td><td>¥76,500</td></tr>
+      <tr><th>晚</th><th>飯店</th><th>① 雙人房<br><span style="font-size:10.5px;color:var(--muted)">×2間同價</span></th><th>③ 第3間<br><span style="font-size:10.5px;color:var(--muted)">僅 Day2 是 2大2幼</span></th></tr>
+      <tr><td>Day1<br>2/6</td><td>ホテル高千穂<br><span style="font-size:10.5px;color:var(--muted)">洋室ツイン·朝夕2食</span></td><td>¥41,800</td><td>¥41,800<br><span style="font-size:10.5px;color:var(--muted)">幼兒添い寝¥0</span></td></tr>
+      <tr><td>Day2<br>2/7</td><td>別府 杉乃井<br><span style="font-size:10.5px;color:var(--muted)">星館 デラックス和洋室·海側</span></td><td>¥55,000</td><td>¥76,500</td></tr>
       <tr><td>Day3<br>2/8</td><td>Route Inn<br>鳥栖站前</td><td>¥17,850</td><td>¥16,500</td></tr>
-      <tr><td>Day4<br>2/9</td><td>索拉利亞西鉄<br><span style="font-size:9px;color:#c4622d">天神</span></td><td>¥41,480</td><td>¥41,480</td></tr>
+      <tr><td>Day4<br>2/9</td><td>索拉利亞西鉄<br><span style="font-size:10.5px;color:var(--muted)">天神</span></td><td>¥41,480</td><td>¥41,480</td></tr>
     </table>
     <div class="note tk" style="margin:12px 0 0">
       <span class="h">💴 每晚加總（①×2＋②）</span>
@@ -229,7 +266,7 @@
       • <b>已訂合計：¥488,540</b>（4 晚全訂齊）
     </div>
 
-    <div class="dayhd" style="margin:18px 0 10px;background:linear-gradient(120deg,#7a9a6b,#5e7d52)">
+    <div class="dayhd" style="margin:18px 0 10px">
       <div class="dt" style="font-size:16px">飯店介紹</div>
     </div>
     <div class="note tk" style="margin:0 0 10px">
@@ -272,12 +309,12 @@
       <br>⛽ <b>油種不一樣</b>：ノア／セレナ／ステップワゴン＝<b>レギュラー</b>、<b>デリカD:5＝軽油（柴油）</b>（現行全車柴油＋4WD）→ 加油前看給油口標示
       <br>🔴 <b>取車看到デリカD:5</b>（寬 1.795m）→ 索拉利亞停車場限寬 1.8m 只剩 5mm，先打 ☎092-752-5555
     </div>
-    <div class="dayhd" style="margin:16px 0 10px;background:linear-gradient(120deg,#5b8aa6,#3f6b82)">
+    <div class="dayhd" style="margin:16px 0 10px">
       <div class="dt" style="font-size:16px">決策樹</div>
     </div>
     <div class="note snow"><span class="h">① D2 08:30　高千穂 → 阿蘇（国道325 山路）</span>
       日出後 3 小時才上路，最凍的清晨已過。留意<b>背陰彎道</b>即可</div>
-    <div class="note warn"><span class="h">② D2 16:18　由布院 → 別府　🔴 全程最會結冰的一段</span>
+    <div class="note warn"><span class="h">② D2 16:48　由布院 → 別府　🔴 全程最會結冰的一段</span>
       走<b>やまなみハイウェイ（県道11号）</b>，海拔最高，<b>由布院–別府段冬季會結冰</b>（29分）<br>
       結冰／下雪 → 改走<b>大分道（由布院IC → 別府IC）</b>，只多約 3 分鐘，<b>不要猶豫直接換</b></div>
     <div class="note snow"><span class="h">③ D3 08:20　別府 → 動物園</span>
@@ -338,7 +375,7 @@
 <!-- ===== 待辦 VIEW ===== -->
 <div id="v-todo" class="view">
   <div class="tkwrap">
-    <div class="dayhd" style="margin:14px 0 12px;background:linear-gradient(120deg,#c4622d,#a34e22)">
+    <div class="dayhd" style="margin:14px 0 12px">
       <div class="dt">出發前待辦</div>
       <div class="theme">照時間順序，做完打勾</div>
     </div>
@@ -466,6 +503,10 @@ const Q = (q)=>`https://www.google.com/maps/search/?api=1&query=${encodeURICompo
 
 const DAYS = [
  {d:"D1",date:"2/6 (六)",theme:"抵熊本 · 阿蘇",temp:"7°",tlow:"熊本",img:"day1.jpg",
+  hard:[
+    ["12:00","到 Budget 櫃台（預約 11:00、逾時只保留 1 小時）"],
+    ["17:15","從高千穗峽折返（日落 17:50、回程陡上坡要抱小孩）"],
+    ["18:30","完成 check-in —— 夕食付方案的硬規定"]],
   ev:[
    {t:"10:35",ty:"move",nm:"熊本機場 KMJ 抵達",desc:"✅已訂 JX846 台北07:30→熊本10:35 → 約12:30 離開",note:`🚐 <b>Budget 熊本機場店不在航廈裡</b>：出 D 航廈步行約 5 分到ソラヨカ遊客中心櫃台 → 內線電話 → 領號碼牌 → 接駁巴士 → 到店辦<b>兩台</b>手續（兩位駕駛・駕照＋日文譯本＋護照）。<br>8 人含 2 幼過海關提行李抓 30–45 分 → 上路約 <b>12:20–12:40</b>。<br>⚠️ <b>12:00 前一定要到櫃台</b>（預約 11:00、逾時只保留 1 小時），行李等太久先打電話。<br>✅ 硬底線是 <b>18:30 前完成 check-in</b>（夕食付方案）`,leg:"🚗 30分",map:Q("熊本空港 KMJ")},
    {t:"13:00",ty:"spot",nm:"道の駅 あそ望の郷くぎの（午餐）",desc:"国道325 往高森／高千穗路上，順路｜營業 9:00–17:00 → 15:00 離開",note:`⏱ <b>停 2 小時 → 15:00 離開</b>（16:05 到飯店）<br>🍽 <b>あか牛の館</b>（赤牛丼）／<b>あじわい館</b>（自助 30 種小菜，挑食小孩好處理）<br>🌾 3,000 坪芝生廣場＋阿蘇五岳全景 —— 幼兒放電<br>🅿 停車 <b>255 台平面</b>`,leg:"🚗 1小時01分",map:Q("道の駅 あそ望の郷くぎの")},
@@ -476,15 +517,21 @@ const DAYS = [
    {t:"21:05",ty:"stay",nm:"回飯店休息",desc:"隔天08:30出發往阿蘇",map:G(32.705322,131.299794)}
   ]},
  {d:"D2",date:"2/7 (日)",theme:"高千穂 → 由布院 → 別府",temp:"3~4°",tlow:"由布院",img:"day2.jpg",
+  hard:[
+    ["11:30","從 ASO MILK 離開，不然由布院會被壓縮"],
+    ["19:00","杉乃井 check-in 截止"]],
   ev:[
    {t:"08:00",ty:"stay",nm:"国民宿舎ホテル高千穂（早餐）",desc:"早餐後散步去高千穂神社（步行5分）",leg:"🚶 步行5分",map:G(32.705322,131.299794)},
    {t:"08:10",ty:"spot",nm:"高千穂神社（選配・白天再看一次）",desc:"選配 —— 不想去就多睡半小時，直接 08:30 出發",note:`⛩ 前晚看夜神樂已去過神楽殿，但<b>白天的神社與夫婦杉是另一種感覺</b><br>🚶 距飯店<b>步行 5 分</b>（來回 10 分）→ 要趕 08:30 出發，<b>神社只能待約 15 分</b>，最晚 <b>08:25 離開神社</b>`,leg:"🚗 1小時",map:Q("高千穂神社")},
    {t:"09:30",ty:"spot",nm:"阿蘇神社",desc:"樓門・拜殿為國指定重要文化財",note:`⛩ 熊本地震後重建完成的樓門，是日本三大樓門之一<br>⏱ <b>這站與下一站 ASO MILK 合計 2 小時，怎麼分自己抓</b> —— 硬底線是 <b>11:30 從 ASO MILK 離開</b>（直達由布院 1 小時 18 分，12:48 到）`,leg:"🚗 14分",map:Q("阿蘇神社")},
    {t:"接著",ty:"spot",nm:"ASO MILK FACTORY（阿部牧場）",desc:"賣店／咖啡／起司工房 → 11:30 離開",note:`📍 阿蘇市小里781｜<b>一般參觀免費</b><br>🕤 賣店咖啡 <b>9:30–18:00</b>（霜淇淋・起司）—— <b>午餐在由布院吃</b>，這裡讓小孩先墊個底，等下要連開 1 小時 18 分<br>⚠️ 這是<b>阿部牧場</b>，<b>不是</b>收門票的「阿蘇ミルク牧場」<br>💴 賣店備些現金`,leg:"🚗 1小時18分(61.5km・経国道387 經小国町)",map:G(32.9760748,131.051105)},
-   {t:"12:48",ty:"spot",nm:"由布院散策（午餐）",desc:"午餐＋散策一起，共 3.5 小時 → 16:18 離開",note:`🅿 <b>⭐首選 <a href="${G(33.267905,131.3643686)}" target="_blank">タイムパーク 湯の坪横丁</a></b>（金鱗湖/湯の坪橫丁旁・順你進場方向；⚠️限制未公布、現場看格子夠寬再停）<br>🅿 備案 <a href="${G(33.2668549,131.3678421)}" target="_blank">金鱗湖入口駐車場</a>（41台・碎石線拉格・<b>無限制</b>・1回¥300–500）＝保底／<a href="${G(33.2675195,131.3606709)}" target="_blank">湯の坪街道付近</a>｜✅ Times/三井Repark 限寬1.9m <b>現在也停得進去</b>，可列現場備案<br>🔴 <b>往別府這段（やまなみハイウェイ＝県道11号）冬天會結冰</b>：當地說法「由布院〜別府間の県道11、由布岳登山口付近は凍結している」，別府側城島高原更易積雪，1–2 月最集中。<br>✅ 有雪胎（這條路要求的就是「滑り止め」）＋走的是 16:18–16:47 午後＋全線封閉罕見。<br>❄️ <b>當天有降雪或低溫預報 → 改走九州横断自動車道／長崎大分線 32分 31.0km，只多 3 分</b>（高速有 NEXCO 除雪與即時規制）`,leg:"🚗 29分(18.4km・経やまなみハイウェイ=県道11号・冬季結冰路段)",map:Q("由布院温泉 湯の坪街道")},
-   {t:"16:47",ty:"stay",nm:"別府溫泉 杉乃井ホテル（住）",desc:"✅已訂3間・星館 デラックス和洋室（海側）・1泊2食",note:`🕒 check-in <b>15:00–19:00</b>・退房 <b>11:00</b><br>♨ 棚田の湯＋アクアガーデン露天（冬季夜間燈光秀）｜<b>宙湯</b>（デラックス和洋室可用・2 月 6:00–10:00／15:00–24:00）｜水樂園アクアビート 2 月不開<br>🧒 <b>兩位幼兒已登記在第 3 間</b>（內訳：大人2・幼児2）<br>💴 ⚠️ <b>入湯税現場另收 ¥250×大人6 ＝ ¥1,500</b>（不含在房費裡）<details><summary>訂房明細</summary>2大 ¥55,000×2間 ＋ <b>2大2幼 ¥76,500</b> ＝ <b>¥186,500</b>（幼兒 3歲~未就學 ¥12,750/人）・現地払い（各間各付）<br>【1泊2食 シーダパレスビュッフェプラン】<br>❌ 取消：3 日前起 30%／前日 50%／當日・無連絡 100%<br>📞 予約センター 0977-78-8888（9:00–19:00）｜訂房填的到着時間 18:00，實際 16:47 到，早到不影響</details>`,map:Q("別府温泉 杉乃井ホテル")}
+   {t:"12:48",ty:"spot",nm:"由布院散策（午餐）",desc:"午餐＋散策一起，共 4 小時 → 16:48 離開",note:`🍽 <b>午餐＝<a href="${G(33.2680151,131.3674363)}" target="_blank">湯布院和食處 鰻一 本店</a></b>（<b>09:30–17:00・全年無休</b>）｜距金鱗湖入口駐車場 <b>134m</b>、距タイムパーク 285m<br>💡 <b>推薦店家</b>：<a href="${G(33.2669409,131.3638959)}" target="_blank">冨士食品フルーツ</a>（距タイムパーク <b>116m</b>）／<a href="${G(33.2662305,131.3615926)}" target="_blank">由布院 Milch</a> 布丁・半熟起司蛋糕（318m）／<a href="${G(33.2637391,131.3569628)}" target="_blank">telato</a>（830m・<b>偏西南、要走回頭路</b>）<br>🅿 <b>⭐首選 <a href="${G(33.267905,131.3643686)}" target="_blank">タイムパーク 湯の坪横丁</a></b>（金鱗湖/湯の坪橫丁旁・順你進場方向；⚠️限制未公布、現場看格子夠寬再停）<br>🅿 備案 <a href="${G(33.2668549,131.3678421)}" target="_blank">金鱗湖入口駐車場</a>（41台・碎石線拉格・<b>無限制</b>・1回¥300–500）＝保底／<a href="${G(33.2675195,131.3606709)}" target="_blank">湯の坪街道付近</a>｜✅ Times/三井Repark 限寬1.9m <b>現在也停得進去</b>，可列現場備案<br>🔴 <b>往別府這段（やまなみハイウェイ＝県道11号）冬天會結冰</b>：當地說法「由布院〜別府間の県道11、由布岳登山口付近は凍結している」，別府側城島高原更易積雪，1–2 月最集中。<br>✅ 有雪胎（這條路要求的就是「滑り止め」）＋走的是 16:48–17:17 午後（2 月日落約 17:50，全程還是白天）＋全線封閉罕見。<br>❄️ <b>當天有降雪或低溫預報 → 改走九州横断自動車道／長崎大分線 32分 31.0km，只多 3 分</b>（高速有 NEXCO 除雪與即時規制）`,leg:"🚗 29分(18.4km・経やまなみハイウェイ=県道11号・冬季結冰路段)",map:Q("由布院温泉 湯の坪街道")},
+   {t:"17:17",ty:"stay",nm:"別府溫泉 杉乃井ホテル（住）",desc:"✅已訂3間・星館 デラックス和洋室（海側）・1泊2食",note:`🕒 check-in <b>15:00–19:00</b>・退房 <b>11:00</b><br>🍽 <b>夕食 17:00–21:30（最終入場 20:00）</b>・用餐抓 <b>100 分</b>｜<b>朝食 7:00–10:00（最終入場 9:30）</b>｜シーダパレス<b>單一時段、非入替制</b>，不必指定梯次<br>♨ 棚田の湯＋アクアガーデン露天（冬季夜間燈光秀）｜<b>宙湯</b>（デラックス和洋室可用・2 月 6:00–10:00／15:00–24:00）｜水樂園アクアビート 2 月不開<br>🧒 <b>兩位幼兒已登記在第 3 間</b>（內訳：大人2・幼児2）<br>💴 ⚠️ <b>入湯税現場另收 ¥250×大人6 ＝ ¥1,500</b>（不含在房費裡）<details><summary>訂房明細</summary>2大 ¥55,000×2間 ＋ <b>2大2幼 ¥76,500</b> ＝ <b>¥186,500</b>（幼兒 3歲~未就學 ¥12,750/人）・現地払い（各間各付）<br>【1泊2食 シーダパレスビュッフェプラン】<br>❌ 取消：3 日前起 30%／前日 50%／當日・無連絡 100%<br>📞 予約センター 0977-78-8888（9:00–19:00）｜訂房填的到着時間 18:00，實際 17:17 到，早到不影響</details>`,map:Q("別府温泉 杉乃井ホテル")}
   ]},
  {d:"D3",date:"2/8 (一)",theme:"別府 → 動物園 → 日田 → 鳥栖",theme2:true,temp:"3~4°",tlow:"別府",img:"day3.jpg",
+  hard:[
+    ["12:30","日田森のビール園 訂位（8 名・席のみ）"],
+    ["15:30","動物園受付截止，16:00 閉園"]],
   ev:[
    {t:"07:20",ty:"stay",nm:"別府 杉乃井（出發）",desc:"退房 → 08:20 離開",note:`♨ 早餐＋泡溫泉（棚田の湯・アクアガーデン）後退房<br>⏰ <b>日田 12:30 的訂位是硬時間</b>，這段不要拖`,leg:"🚗 22分(14.9km・経九州横断道→東九州道→国道500号・收費段走ETC；免費的国道500号32分是翻山路，冬天別走)",map:Q("別府温泉 杉乃井ホテル")},
    {t:"08:42",ty:"spot",nm:"九州自然動物園 African Safari",desc:"開車進 safari・停 2h25 → 11:15 離開",note:`🕗 受付 8:50–15:30・16:00 閉園。<b>08:42 到 ＝ 受付前 8 分</b>（冬季緩衝；想多睡就 08:28 出發）<br>💴 大人 ¥2,600・3 歲免費<br>📞 0978-48-2331`,leg:"🚗 59分(64.2km・経九州横断道→大分道・收費段走ETC)",map:G(33.3509,131.4137)},
@@ -495,14 +542,19 @@ const DAYS = [
    {t:"16:59",ty:"spot",nm:"Frespo Tosu",desc:"鳥栖購物中心（Route Inn 步行 9 分）→ 回飯店",note:`🍽 <b>Day3 晚餐就在這裡自由吃</b>（不訂位、各自選）<br>🍵 到「<b>お茶処 森</b>」買八女抹茶 → <b>Day4 不用再去八女本舖</b>`,map:Q("フレスポ鳥栖")}
   ]},
  {d:"D4",date:"2/9 (二)",theme:"太宰府 · teamLab · 福岡",temp:"7°",tlow:"福岡",img:"day4.jpg",
+  hard:[
+    ["14:30","teamLab 入場窗口關閉（買 14:00 那檔，窗口 14:00–14:30）"],
+    ["15:00","なみ満 打烊，只做午餐"]],
   ev:[
    {t:"08:00",ty:"stay",nm:"Route Inn 鳥栖站前（出發）",desc:"早餐後 → 09:00 離開",leg:"🚗 33分",map:Q("ホテルルートイン 鳥栖駅前")},
-   {t:"09:33",ty:"spot",nm:"太宰府天滿宮",desc:"參拜免費。學問之神 → 11:03 離開",note:`🅿 <b>⭐首選 <a href="${Q('太宰府駐車センター')}" target="_blank">太宰府駐車センター</a></b>（850台・收巴士・格大、ワゴン好停）<br>🅿 <a href="${Q('太宰府天満宮前駐車場')}" target="_blank">太宰府天満宮前駐車場</a>（最近）<br>🅿 <a href="${Q('サクラサク駐車場Ⅱ 太宰府')}" target="_blank">サクラサク駐車場Ⅱ</a>（平日最大400円）`,leg:"🚗 16分",map:Q("太宰府天満宮")},
-   {t:"11:19",ty:"food",nm:"Gusto 太宰府交流道店",desc:"午餐 → 12:49 離開",leg:"🚗 24分",map:G(33.531981,130.485619)},
-   {t:"13:13",ty:"spot",nm:"teamLab 森林 福岡",desc:"BOSS E・ZO 5F。大人¥2,400/3歲免 → 16:13 離開。先下載App、好走的鞋",note:`🎫 日時指定券。<b>時段是 30 分鐘窗口</b> —— 13:30 的票最晚 14:00 入場，<b>提早到也能進</b><br>⏱ 進場後<b>停留無限制</b>，可待到打烊<br>🔴 <b>不能再入場・館內沒有廁所</b> → 進場前先上廁所<br>🧒 抱著小孩有多數區域不能體驗 → 讓小孩自己走｜同行大人也要買票<br>🎟 <b>前売完售就不賣當日券</b> → 開賣就買，<b>只從官方售票網站買</b><br>🕚 平日 11:00–19:00<br>🅿 <a href="${Q('BOSS E・ZO FUKUOKA 駐車場')}" target="_blank">E・ZO 東側入口 駐車場</a>（一律3,000円，巨蛋區較貴）`,leg:"🚗 16分",map:Q("teamLab Forest 福岡 BOSS E・ZO")},
+   {t:"09:33",ty:"spot",nm:"太宰府天滿宮",desc:"參拜免費。學問之神。午餐與參道甜點都在走路範圍 → 13:33 離開",note:`🍽 <b>午餐＝<a href="${G(33.5200154,130.5328506)}" target="_blank">縁結び食堂 なみ満</a></b>（親子丼・蕎麥麵・距本殿 252m）｜<b>11:00–15:00・週三公休</b>（2/9 是週二，有開）—— <b>只做午餐</b>。參拜完走 4 分 → <b>11:07 一開門就進</b>，避開排隊<br>🥭 <b><a href="${G(33.5196375,130.533641)}" target="_blank">香菓 Kaguno Konomi</a></b>（芒果蒙布朗・09:30–18:00・238m）—— 現場把芒果泥擠成細絲，內餡冰淇淋＋蛋白霜。<b>⏳ 最佳賞味只有約 5 分鐘，拍完立刻吃</b>，不能邊走邊逛<br>🍮 <b><a href="${G(33.5191584,130.5321101)}" target="_blank">AMARILLO</a></b>（カタラーナ＝烤布蕾・11:00–17:00・367m）—— 抹茶／巧克力等口味，🎁 可當伴手禮。<b>⚠️ 公休日不固定</b> → 有開就買，不要排成非去不可<br>🚶 <b>這三家都在參道上，車停好就不用再動</b><br>🅿 <b>⭐首選 <a href="${Q('太宰府駐車センター')}" target="_blank">太宰府駐車センター</a></b>（850台・收巴士・格大、ワゴン好停）<br>🅿 <a href="${Q('太宰府天満宮前駐車場')}" target="_blank">太宰府天満宮前駐車場</a>（最近）<br>🅿 <a href="${Q('サクラサク駐車場Ⅱ 太宰府')}" target="_blank">サクラサク駐車場Ⅱ</a>（平日最大400円）<br>🚗 <b>下一段往 teamLab 40 分 22.8km</b>（経福岡高速環状線C・<b>收費段走 ETC</b>）｜C 線塞車時改走 <b>福岡南バイパス／国道3号＋環状線C 38 分 33.2km</b>，反而快 2 分`,leg:"🚗 40分(22.8km・経福岡高速環状線C・收費段走ETC)",map:Q("太宰府天満宮")},
+   {t:"14:13",ty:"spot",nm:"teamLab 森林 福岡",desc:"BOSS E・ZO 5F。大人¥2,400/3歲免 → 16:13 離開。先下載App、好走的鞋",note:`🎫 日時指定券。<b>時段是 30 分鐘窗口</b> —— <b>買 14:00 那檔最保險</b>（窗口 14:00–14:30，你 14:13 到正好在窗口內）；只剩 14:30 那檔也行，<b>提早到也能進</b><br>⏱ 進場後<b>停留無限制</b>，可待到打烊<br>🔴 <b>不能再入場・館內沒有廁所</b> → 進場前先上廁所<br>🧒 抱著小孩有多數區域不能體驗 → 讓小孩自己走｜同行大人也要買票<br>🎟 <b>前売完售就不賣當日券</b> → 開賣就買，<b>只從官方售票網站買</b><br>🕚 平日 11:00–19:00<br>🅿 <a href="${Q('BOSS E・ZO FUKUOKA 駐車場')}" target="_blank">E・ZO 東側入口 駐車場</a>（一律3,000円，巨蛋區較貴）`,leg:"🚗 16分",map:Q("teamLab Forest 福岡 BOSS E・ZO")},
    {t:"16:29",ty:"stay",nm:"索拉利亞西鉄酒店 福岡（天神・住）",desc:"✅已訂3間・スーペリアツイン（禁菸）・素泊り。預約 check-in 16:30｜西鉄福岡駅直結",note:`🅿 <b>住宿停車 ¥2,000/台・泊</b>（屋内 40 台・予約不要）<br>🔴 <b>尺寸限制 長 5.0m／幅 1.8m／高 2m</b>（看板 B3 寫 2.1m，取嚴的 2m）—— <b>幅 1.8m 是全程唯一會卡的</b>：ノア1.730／ステップワゴン1.750／セレナ1.695–1.740 都過，<b>車種指定不可</b> → 抽到 <b>デリカD:5（寬 1.795m）就只剩 5mm</b>，先打 ☎092-752-5555 問死<br>🚗 入口＝飯店正面坡道，看板「B2階 2.9m／B3階 2.1m」→ <b>下 B3</b>；右側黃柱「契約者専用P」是月租戶閘<b>不要碰</b>，開到警衛前講「<b>宿泊です</b>」<br>⏰ 停車場 <b>6:00–24:00・時間外出入庫不可</b>｜滿車改停 ソラリアターミナル駐車場<br>🍳 Day5 早餐<b>現場加購</b>｜🍢 晚餐自由（天神一帶隨興吃，不訂位）<details><summary>訂房明細</summary>¥41,480/間 ×3・現地決済（各間各付）<br>【早期割】60 日前早期方案＜素泊り・不含餐＞<br>❌ 取消：2 日前免費／1 日前 20%／當日 100%<br>📞 092-761-6500｜📍 福岡県福岡市中央区天神2-2-43</details>`,map:Q("ソラリア西鉄ホテル福岡 天神")}
   ]},
  {d:"D5",date:"2/10 (三)",theme:"福岡 · 回程",temp:"7°",tlow:"福岡",img:"day5.jpg",
+  hard:[
+    ["16:00","最晚離開 LaLaport"],
+    ["18:10","JX841 關櫃推定"]],
   ev:[
    {t:"08:00",ty:"stay",nm:"索拉利亞西鉄酒店（出發）",desc:"早餐（現場加購）後退房 → 09:00 離開",leg:"🚗 24分(17.8km・経福岡高速1号香椎線・收費段走ETC；免費走県道59号是32分)",map:Q("ソラリア西鉄ホテル福岡 天神")},
    {t:"09:24",ty:"spot",nm:"海洋世界 海之中道（水族館）",desc:"9:30 一開就進・停 2h → 11:30 離開",note:`🕤 開館 <b>9:30–17:30</b>。09:24 到 ＝ 開館前 6 分，<b>第一站最空</b><br>💴 大人 ¥2,500／小中 ¥1,200／幼兒 ¥700<br>🎟 <b>2 月有 JAF 優惠</b>（大人 2,500→2,200、幼兒 700→600）<br>💳 現場可刷<b>信用卡／PayPay</b><br>👵 <b>65 歲以上 ¥2,200</b>（官方老年折扣，要的話現場出示證件）`,leg:"🚗 24分",map:Q("マリンワールド海の中道")},
@@ -515,14 +567,17 @@ const BADGE={move:["b-move","交通"],food:["b-food","美食"],spot:["b-spot","�
 
 function renderTabs(){
   const t=document.getElementById('tabs');
-  t.innerHTML=DAYS.map((d,i)=>`<div class="tab${i==0?' on':''}" onclick="showDay(${i})">
-    <div class="d">${d.date.split(' ')[0]}</div><div class="n">${d.d}</div></div>`).join('');
+  const cur = TODAY < 0 ? 0 : TODAY;
+  t.innerHTML=DAYS.map((d,i)=>`<div class="tab${i==cur?' on':''}${i===TODAY?' today':''}" onclick="showDay(${i})">
+    <div class="d">${i===TODAY?'今天':d.date.split(' ')[0]}</div><div class="n">${d.d}</div></div>`).join('');
 }
 function showDay(i){
   document.querySelectorAll('.tab').forEach((el,k)=>el.classList.toggle('on',k==i));
   const d=DAYS[i];
-  const head=`<div class="dayhd" ${d.theme2?'style="background:linear-gradient(120deg,#3f6b82,#5b8aa6)"':''}>
-    <div class="dt">${d.date}</div><div class="theme">${d.theme}</div></div>`;
+  const head=`<div class="dayhd">
+    <div class="dt">${d.date}</div><div class="theme">${d.theme}</div></div>`
+    + (d.hard && d.hard.length ? `<div class="hard"><div class="hh2">今日硬底線</div>${
+        d.hard.map(([h,x])=>`<div class="hr"><b>${h}</b><span>${x}</span></div>`).join('')}</div>` : '');
   const tl=`<div class="tl">${d.ev.map(e=>{
     const [bc,bt]=BADGE[e.ty];
     const dm=e.desc.match(/→\s*(約?\d{1,2}:\d{2})\s*((閉園離開|離開|外出|出門|回飯店|出發)[^。]*)/);
@@ -552,7 +607,25 @@ function nav(v){
   });
   window.scrollTo(0,0);
 }
-renderTabs(); showDay(0);
+// ① 依系統日期自動跳到當天；不在行程期間就回 D1
+const TRIP_YEAR = 2027;
+function todayIndex(){
+  const n = new Date();
+  if (n.getFullYear() !== TRIP_YEAR) return -1;
+  const m = n.getMonth() + 1, dd = n.getDate();
+  return DAYS.findIndex(x => {
+    const g = x.date.match(/(\d+)\/(\d+)/);
+    return g && +g[1] === m && +g[2] === dd;
+  });
+}
+// 分頁列黏在頁首底下：不要寫死 px，用 .hd 的實際高度
+function syncTabTop(){
+  const hd = document.querySelector('.hd'), tb = document.querySelector('.tabs');
+  if (hd && tb) tb.style.top = hd.offsetHeight + 'px';
+}
+addEventListener('load', syncTabTop); addEventListener('resize', syncTabTop);
+const TODAY = todayIndex();
+renderTabs(); showDay(TODAY < 0 ? 0 : TODAY);
 </script>
 </body>
 </html>
